@@ -28,13 +28,7 @@ pages = {
     ],
 }
 
-with st.sidebar:
-    st.markdown("### 🩺 Markov Santé")
-    st.caption("Chaîne de Markov à temps discret · 5 états · pas = 1 jour")
 
 st.navigation(pages).run()
 
-with st.sidebar:
-    st.divider()
-    st.caption("⚠️ Projet académique — données **synthétiques**. "
-               "Ce n'est pas un dispositif médical validé.")
+
