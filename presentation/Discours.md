@@ -1,7 +1,8 @@
 # Discours 1 : présentation PowerPoint (Abdelwaheb)
 
-Durée : **environ 4 minutes**, 11 diapositives. Boubakker enchaîne ensuite avec l'application (`Discours_interfaces.md`).
-Le même texte figure dans les notes de chaque diapositive du PowerPoint.
+Durée : **environ 4 minutes**, 11 diapositives, avec `Presentation_Markov_Sante_Simple.pptx`.
+Boubakker enchaîne ensuite avec l'application (`Discours_interfaces.md`).
+Le même texte figure dans les notes de chaque diapositive de cette version du PowerPoint.
 
 ---
 
@@ -11,59 +12,65 @@ Bonjour, et merci d'être avec nous.
 
 Avec mon collègue Boubakker, nous vous présentons notre projet de probabilités : prédire l'état de santé d'un patient avec une chaîne de Markov. Je commence par le modèle, puis Boubakker vous montrera l'application web.
 
-## Diapositive 2 — Anticiper l'évolution d'un patient
+## Diapositive 2 — Dans 7 jours, comment ira ce patient ?
 
-Notre question est simple : dans sept jours, dans quel état sera ce patient ?
+Voici un patient en état modéré aujourd'hui. Dans sept jours, il peut aller mieux, rester stable ou s'aggraver.
 
-Nous ne pouvons pas le savoir avec certitude, car il peut guérir, rester stable ou s'aggraver. Nous calculons donc la probabilité de chaque état possible.
+Nous ne pouvons pas le savoir avec certitude. Mais nous pouvons calculer la probabilité de chaque possibilité.
 
-## Diapositive 3 — Cinq états, un pas d'un jour
+## Diapositive 3 — Cinq états, un pas par jour
 
-Nous avons choisi cinq états : Sain, Légère, Modérée, Sévère et Critique. Un pas correspond à un jour.
+Nous avons choisi cinq états, du moins grave au plus grave : Sain, Légère, Modérée, Sévère et Critique. Chaque jour, le patient est dans un seul de ces états.
 
-Nous utilisons la propriété de Markov : l'état de demain dépend seulement de l'état d'aujourd'hui, et non du passé.
+L'idée de Markov est simple : pour prévoir demain, il suffit de connaître aujourd'hui. Ce qui s'est passé avant ne compte pas.
 
-## Diapositive 4 — La matrice de transition P
+## Diapositive 4 — La matrice de transition
 
-Voici la matrice de transition. Les lignes donnent l'état d'aujourd'hui, et les colonnes l'état de demain.
+Toutes les chances de passage sont dans ce tableau : c'est la matrice de transition. À gauche, l'état d'aujourd'hui. En haut, l'état de demain.
 
-Par exemple, un patient en état modéré a 45 % de chances de le rester demain. La somme de chaque ligne est égale à 1. Ces valeurs sont fictives.
+Regardons la ligne « Modérée » : le patient a 45 % de chances de rester modéré, 35 % d'aller mieux et 20 % de s'aggraver. Le total fait toujours 100 %. Ces valeurs sont fictives.
 
-## Diapositive 5 — Prédire : π(n) = π(0) · Pⁿ
+## Diapositive 5 — Prédire, jour après jour
 
-Pour prédire, nous utilisons une seule formule : pi de n égale pi de zéro, multiplié par P puissance n. Nous partons de l'état actuel, et nous appliquons la matrice une fois par jour.
+Pour prédire, nous partons de l'état d'aujourd'hui, et nous appliquons la matrice une fois par jour.
 
-Sur le graphique, les courbes finissent par se stabiliser : c'est la loi stationnaire.
+Aujourd'hui, le patient est modéré à 100 %. Demain, les probabilités se répartissent entre les cinq états. Et au jour 7, Sain devient l'état le plus probable.
 
-## Diapositive 6 — Exemple : un patient en état modéré
+C'est ce que dit la formule : pi de n égale pi de zéro, multiplié par P puissance n.
 
-Prenons un patient en état modéré. Dans sept jours, l'état le plus probable est Sain, avec 42 %. Mais il a aussi environ 27 % de risque de passer par l'état critique pendant cette période.
+## Diapositive 6 — Le résultat dans 7 jours
 
-En moyenne, il revient à l'état Sain après 8,8 jours. Après un mois environ, l'état de départ ne compte presque plus.
+Pour bien comprendre le résultat, imaginons 100 patients modérés comme celui-ci. Dans sept jours, environ 42 seraient sains, et 10 seraient en état critique.
 
-## Diapositive 7 — Estimer P à partir des données
+Deux autres résultats sont utiles. Le risque de passer au moins une fois par l'état critique pendant ces sept jours est d'environ 27 %. Et il faut en moyenne 8,8 jours pour revenir à l'état Sain.
 
-Nous pouvons aussi estimer la matrice à partir des données. Nous comptons les passages de l'état i vers l'état j, puis nous divisons par le nombre total de départs de i. C'est le maximum de vraisemblance.
+## Diapositive 7 — Le long terme
 
-Avec 1 371 transitions simulées, nous retrouvons presque la matrice de départ.
+Que se passe-t-il plus tard ? Les courbes bougent beaucoup au début, puis elles deviennent plates. C'est la loi stationnaire.
 
-## Diapositive 8 — Une architecture en couches
+Après un mois environ, l'état de départ ne compte presque plus. Notre prédiction est donc surtout utile à court terme.
 
-Nous avons développé l'application en Python. L'interface, les calculs et la base de données sont séparés, ce qui rend le code plus simple à tester.
+## Diapositive 8 — Apprendre la matrice avec les données
 
-## Diapositive 9 — Des données fiables et cohérentes
+Nous pouvons aussi calculer la matrice à partir des données. Il suffit de compter.
 
-Pour la base de données, nous utilisons des transactions : soit tout est enregistré, soit rien ne l'est. Les données restent donc toujours cohérentes.
+Par exemple, nos patients simulés ont passé 207 jours en état modéré. Le lendemain, ils y étaient encore 101 fois. 101 divisé par 207, cela donne 49 %, proche des 45 % de départ. Cette méthode s'appelle le maximum de vraisemblance.
 
-## Diapositive 10 — Validation et limites du modèle
+## Diapositive 9 — L'application
 
-Nous avons vérifié nos calculs avec 33 tests automatisés et des simulations de Monte-Carlo.
+Nous avons mis ce modèle dans une application web en Python. Elle a trois parties : les pages que l'on utilise, les calculs de Markov, et la base de données.
 
-Notre modèle a aussi des limites : il n'a pas de mémoire, et il utilise la même matrice pour tous les patients. Enfin, nos données sont synthétiques, donc sans valeur médicale.
+Quand nous enregistrons quelque chose, soit tout est enregistré, soit rien ne l'est. Les données restent donc cohérentes.
 
-## Diapositive 11 — Conclusion
+## Diapositive 10 — Vérifications et limites
 
-Pour conclure, une simple matrice de cinq lignes et cinq colonnes nous permet de faire des prédictions faciles à expliquer.
+Nous avons vérifié nos calculs avec 33 tests automatiques, et avec des milliers de trajectoires simulées au hasard.
+
+Notre modèle a aussi des limites : il ne tient pas compte du passé, il utilise la même matrice pour tous les patients, et nos données sont fictives. Il n'a donc pas de valeur médicale.
+
+## Diapositive 11 — À retenir
+
+Pour conclure, retenons trois choses : chaque jour, un patient peut changer d'état ou y rester, une matrice donne les chances de passage, et en la répétant, nous pouvons prédire son évolution.
 
 Je laisse maintenant la parole à Boubakker, qui va vous montrer l'application.
 
@@ -77,7 +84,10 @@ Parce que chaque résultat s'explique par un calcul de matrices, et que c'est un
 **Pourquoi la loi stationnaire est-elle unique ?**
 Parce que notre chaîne est irréductible (tous les états communiquent) et apériodique, avec un nombre fini d'états.
 
-**Comment calculons-nous le risque de passer par l'état critique ?**
+**Pourquoi 27 % de risque critique, alors qu'il y a 10 patients critiques sur 100 au jour 7 ?**
+Les 10 patients sont en état critique exactement au jour 7. Les 27 % comptent tous ceux qui y sont passés au moins une fois pendant les sept jours, même s'ils en sont sortis.
+
+**Comment calculons-nous ce risque de 27 % ?**
 Nous rendons l'état Critique absorbant : une fois atteint, on y reste. La probabilité d'y être au jour n est alors celle de l'avoir atteint au moins une fois.
 
 **Comment calculons-nous le temps moyen de retour à l'état Sain ?**
