@@ -21,11 +21,7 @@ pages = {
         st.Page(observations.render, title="Observations", icon=":material/stethoscope:", url_path="observations"),
         st.Page(prediction.render, title="Prédiction", icon=":material/trending_up:", url_path="prediction"),
     ],
-    "Modèle & analyse": [
-        st.Page(model.render, title="Modèles de Markov", icon=":material/hub:", url_path="modeles"),
-        st.Page(history.render, title="Historique & audit", icon=":material/history:", url_path="historique"),
-        st.Page(theory.render, title="Théorie", icon=":material/school:", url_path="theorie"),
-    ],
+   
 }
 
 
