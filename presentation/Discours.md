@@ -1,190 +1,84 @@
-# Discours de présentation — Prédiction de l'état de santé d'un patient par chaîne de Markov
+# Discours 1 : présentation PowerPoint (Abdelwaheb)
 
-Durée estimée : **10 min 40 s** (11 diapositives), hors démonstration et questions.
-Le même texte figure dans les **notes du présentateur** de chaque diapositive (mode Présentateur de PowerPoint).
-
-| N° | Diapositive | Durée |
-|:-:|---|:-:|
-| 1 | Titre | 0:45 |
-| 2 | Anticiper l'évolution d'un patient | 0:50 |
-| 3 | Cinq états, un pas d'un jour | 1:00 |
-| 4 | La matrice de transition P | 1:00 |
-| 5 | Prédire : π(n) = π(0) · Pⁿ | 1:15 |
-| 6 | Exemple : un patient en état modéré | 1:00 |
-| 7 | Estimer P à partir des données | 1:00 |
-| 8 | Une architecture en couches | 1:00 |
-| 9 | Des données fiables et cohérentes | 1:00 |
-| 10 | Validation et limites du modèle | 1:00 |
-| 11 | Conclusion | 0:50 |
+Durée : **environ 4 minutes**, 11 diapositives. Boubakker enchaîne ensuite avec l'application (`Discours_interfaces.md`).
+Le même texte figure dans les notes de chaque diapositive du PowerPoint.
 
 ---
 
-## Diapositive 1 — Titre *(0:45)*
+## Diapositive 1 — Titre
 
-Bonjour à toutes et à tous, Mesdames et Messieurs les membres du jury.
+Bonjour, et merci d'être avec nous.
 
-Je vais vous présenter mon projet de probabilités, intitulé « Prédiction de l'état de santé d'un patient ».
+Avec mon collègue Boubakker, nous vous présentons notre projet de probabilités : prédire l'état de santé d'un patient avec une chaîne de Markov. Je commence par le modèle, puis Boubakker vous montrera l'application web.
 
-L'idée est simple : utiliser une chaîne de Markov, un outil central du cours, pour répondre à une question concrète : comment l'état de santé d'un patient risque-t-il d'évoluer dans les jours à venir ?
+## Diapositive 2 — Anticiper l'évolution d'un patient
 
-Au-delà du modèle mathématique, j'ai développé une application complète en Python, avec une interface graphique, une base de données et des visualisations.
+Notre question est simple : dans sept jours, dans quel état sera ce patient ?
 
-Je précise d'emblée que toutes les données sont synthétiques : il s'agit d'une démonstration académique, pas d'un outil médical validé.
+Nous ne pouvons pas le savoir avec certitude, car il peut guérir, rester stable ou s'aggraver. Nous calculons donc la probabilité de chaque état possible.
 
-## Diapositive 2 — Anticiper l'évolution d'un patient *(0:50)*
+## Diapositive 3 — Cinq états, un pas d'un jour
 
-Partons de la question qu'un médecin pourrait se poser : dans sept jours, dans quel état sera ce patient ?
+Nous avons choisi cinq états : Sain, Légère, Modérée, Sévère et Critique. Un pas correspond à un jour.
 
-On ne peut pas y répondre avec certitude : un patient en état modéré peut guérir, rester stable ou s'aggraver. L'évolution est aléatoire.
+Nous utilisons la propriété de Markov : l'état de demain dépend seulement de l'état d'aujourd'hui, et non du passé.
 
-Notre objectif n'est donc pas de deviner un état unique, mais de calculer la probabilité de chaque état futur.
+## Diapositive 4 — La matrice de transition P
 
-Et la contrainte du projet est claire : la chaîne de Markov doit être le cœur du modèle, sans réseau de neurones ni forêt aléatoire, et chaque résultat doit pouvoir être justifié mathématiquement.
+Voici la matrice de transition. Les lignes donnent l'état d'aujourd'hui, et les colonnes l'état de demain.
 
-## Diapositive 3 — Cinq états, un pas d'un jour *(1:00)*
+Par exemple, un patient en état modéré a 45 % de chances de le rester demain. La somme de chaque ligne est égale à 1. Ces valeurs sont fictives.
 
-Première étape : la modélisation.
+## Diapositive 5 — Prédire : π(n) = π(0) · Pⁿ
 
-On définit un espace de cinq états, ordonnés par gravité : Sain, Légère, Modérée, Sévère et Critique, numérotés de 0 à 4.
+Pour prédire, nous utilisons une seule formule : pi de n égale pi de zéro, multiplié par P puissance n. Nous partons de l'état actuel, et nous appliquons la matrice une fois par jour.
 
-Le temps est discret : un pas correspond à une journée. On note X indice n l'état du patient au jour n.
+Sur le graphique, les courbes finissent par se stabiliser : c'est la loi stationnaire.
 
-L'hypothèse fondamentale est la propriété de Markov : sachant l'état d'aujourd'hui, l'état de demain ne dépend pas du passé. Autrement dit, la probabilité de passer de l'état i à l'état j ne dépend que de i et de j : c'est le coefficient p i j.
+## Diapositive 6 — Exemple : un patient en état modéré
 
-On suppose aussi que la chaîne est homogène : ces probabilités ne changent pas au cours du temps.
+Prenons un patient en état modéré. Dans sept jours, l'état le plus probable est Sain, avec 42 %. Mais il a aussi environ 27 % de risque de passer par l'état critique pendant cette période.
 
-## Diapositive 4 — La matrice de transition P *(1:00)*
+En moyenne, il revient à l'état Sain après 8,8 jours. Après un mois environ, l'état de départ ne compte presque plus.
 
-Les coefficients p i j forment la matrice de transition P. La ligne i donne la loi de l'état du lendemain, sachant l'état i aujourd'hui.
+## Diapositive 7 — Estimer P à partir des données
 
-Par exemple, la case Modérée vers Modérée vaut 0,45 : un patient en état modéré a 45 % de chances de le rester le lendemain.
+Nous pouvons aussi estimer la matrice à partir des données. Nous comptons les passages de l'état i vers l'état j, puis nous divisons par le nombre total de départs de i. C'est le maximum de vraisemblance.
 
-C'est une matrice stochastique : tous les coefficients sont positifs et chaque ligne somme à 1. L'application le vérifie à la fois dans le code et dans la base de données.
+Avec 1 371 transitions simulées, nous retrouvons presque la matrice de départ.
 
-Cette matrice de référence a été construite à dire d'experts, avec des valeurs fictives : une forte diagonale, car l'état change peu d'un jour à l'autre, et des transitions vers les états voisins plus probables que les sauts de plusieurs niveaux.
+## Diapositive 8 — Une architecture en couches
 
-## Diapositive 5 — Prédire : π(n) = π(0) · Pⁿ *(1:15)*
+Nous avons développé l'application en Python. L'interface, les calculs et la base de données sont séparés, ce qui rend le code plus simple à tester.
 
-Comment prédire ? On note pi de n le vecteur des probabilités des cinq états au jour n.
+## Diapositive 9 — Des données fiables et cohérentes
 
-Par la formule des probabilités totales, pi de n plus 1 est égal à pi de n multiplié par P. Par récurrence, pi de n est égal à pi de 0 multiplié par P puissance n : ce sont les équations de Chapman–Kolmogorov.
+Pour la base de données, nous utilisons des transactions : soit tout est enregistré, soit rien ne l'est. Les données restent donc toujours cohérentes.
 
-Si le patient est observé en état modéré, pi de 0 vaut 1 sur cet état et 0 ailleurs. Pi de n est alors simplement la ligne « Modérée » de la matrice P puissance n.
+## Diapositive 10 — Validation et limites du modèle
 
-Le graphique montre ce calcul : au départ, 100 % Modérée ; ensuite, la probabilité d'être sain augmente rapidement, puis toutes les courbes se stabilisent.
+Nous avons vérifié nos calculs avec 33 tests automatisés et des simulations de Monte-Carlo.
 
-Après environ un mois, elles ne bougent plus : c'est la loi stationnaire pi étoile, solution de l'équation pi étoile égale pi étoile fois P. Elle existe et elle est unique, car notre chaîne est irréductible et apériodique.
+Notre modèle a aussi des limites : il n'a pas de mémoire, et il utilise la même matrice pour tous les patients. Enfin, nos données sont synthétiques, donc sans valeur médicale.
 
-## Diapositive 6 — Exemple : un patient en état modéré *(1:00)*
+## Diapositive 11 — Conclusion
 
-Voici ce que l'application affiche pour ce patient en état modéré.
+Pour conclure, une simple matrice de cinq lignes et cinq colonnes nous permet de faire des prédictions faciles à expliquer.
 
-Dans sept jours, l'état le plus probable est « Sain », avec 42 %.
-
-Mais attention : il reste près de 27 % de risque de passer au moins une fois par l'état Critique d'ici là. Ce risque se calcule en rendant l'état Critique absorbant dans la matrice.
-
-Le temps moyen avant le retour à l'état Sain est d'environ 8,8 jours. Il s'obtient en résolvant un système linéaire, par la méthode d'analyse au premier pas.
-
-Enfin, au-delà de 29 jours environ, la prédiction ne dépend presque plus de l'état initial. Les prédictions sont donc surtout utiles à court terme.
-
-## Diapositive 7 — Estimer P à partir des données *(1:00)*
-
-Une question naturelle : d'où vient la matrice ?
-
-En plus de la matrice d'experts, l'application peut l'estimer à partir des observations enregistrées. On compte n i j, le nombre de passages de l'état i à l'état j d'un jour au suivant.
-
-En maximisant la vraisemblance sous la contrainte que chaque ligne somme à 1, avec les multiplicateurs de Lagrange, on obtient p chapeau i j égal à n i j sur n i : c'est simplement la fréquence observée.
-
-Sur 30 patients simulés, soit 1 371 transitions, les probabilités estimées sont très proches de celles qui ont généré les données, comme le montre le graphique pour les probabilités de rester dans le même état.
-
-Un lissage de Laplace est aussi proposé, pour éviter les probabilités nulles quand les données manquent.
-
-## Diapositive 8 — Une architecture en couches *(1:00)*
-
-Côté logiciel, l'application est organisée en couches indépendantes.
-
-L'interface, réalisée avec Streamlit et Plotly, propose un tableau de bord, la gestion des patients et des observations, la prédiction et l'analyse des modèles.
-
-Elle appelle une couche de services, qui valide les données et définit les transactions.
-
-Les services s'appuient sur des repositories, qui contiennent uniquement les requêtes SQL, et sur un noyau mathématique écrit avec NumPy, totalement séparé de l'interface et de la base.
-
-Ce découpage rend chaque partie testable et facile à expliquer.
-
-(Si le temps le permet : courte démonstration de la page « Prédiction » de l'application.)
-
-## Diapositive 9 — Des données fiables et cohérentes *(1:00)*
-
-La fiabilité des données a été une priorité.
-
-Chaque écriture se fait dans une transaction explicite : BEGIN IMMEDIATE, puis plusieurs requêtes, puis un contrôle d'intégrité, par exemple vérifier que chaque ligne de la matrice somme à 1, et enfin COMMIT.
-
-À la moindre erreur, c'est un ROLLBACK : la base revient exactement à son état précédent. Ainsi, un patient et sa première observation sont créés ensemble ou pas du tout, et une prédiction n'est jamais enregistrée à moitié.
-
-Le schéma est normalisé, avec des clés étrangères, des contraintes CHECK et UNIQUE, et des triggers pour l'historique. Toutes les requêtes sont paramétrées, ce qui empêche l'injection SQL.
-
-## Diapositive 10 — Validation et limites du modèle *(1:00)*
-
-Pour valider l'implémentation, 33 tests automatisés comparent les résultats à des formules connues : la loi stationnaire d'une chaîne à deux états, les équations de Chapman–Kolmogorov et le théorème de Kac.
-
-Une simulation de Monte-Carlo de milliers de trajectoires retrouve les probabilités exactes, et l'estimateur retrouve la vraie matrice sur de grands échantillons.
-
-Le modèle a aussi des limites, qu'il faut assumer. L'absence de mémoire est une simplification forte. On suppose que les probabilités ne changent pas dans le temps, et qu'une même matrice s'applique à tous les patients. Enfin, les données sont synthétiques, donc sans valeur clinique.
-
-## Diapositive 11 — Conclusion *(0:50)*
-
-Pour conclure, ce projet montre qu'une chaîne de Markov, avec une simple matrice 5 × 5, permet de produire des prédictions probabilistes interprétables : l'état le plus probable, le risque d'aggravation, le temps moyen de guérison et le comportement à long terme.
-
-L'application intègre ce modèle dans un outil complet, fiable et vérifié.
-
-Comme perspectives, on pourrait utiliser des chaînes d'ordre 2 pour ajouter de la mémoire, des matrices différentes selon l'âge ou la pathologie, un état absorbant « Décès », ou encore des chaînes de Markov cachées.
-
-Je vous remercie de votre attention. Je reste à votre disposition pour répondre à vos questions.
+Je laisse maintenant la parole à Boubakker, qui va vous montrer l'application.
 
 ---
 
-## Questions possibles du jury — éléments de réponse
+## Si le professeur pose des questions
 
-**Pourquoi une chaîne de Markov plutôt qu'un modèle d'apprentissage automatique ?**
-C'était l'objectif du projet : montrer une application concrète du cours. Le modèle est aussi
-entièrement interprétable : chaque probabilité prédite s'explique par un produit de matrices, et
-chaque coefficient de P a un sens (probabilité de passer de i à j en un jour).
-
-**La propriété de Markov est-elle réaliste en médecine ?**
-C'est une simplification. L'historique du patient (durée de la maladie, rechutes) compte en réalité.
-On peut l'atténuer avec une chaîne d'ordre 2 (l'état dépend des deux derniers jours) ou en ajoutant
-de l'information dans la définition des états.
+**Pourquoi une chaîne de Markov ?**
+Parce que chaque résultat s'explique par un calcul de matrices, et que c'est une application directe du cours.
 
 **Pourquoi la loi stationnaire est-elle unique ?**
-La chaîne est irréductible (tous les états communiquent) et apériodique (pᵢᵢ > 0). Pour une chaîne
-finie, elle est donc régulière (P² > 0 ici) : π* existe, est unique, et π(0)·Pⁿ → π* pour toute loi
-initiale (théorème ergodique / Perron–Frobenius).
+Parce que notre chaîne est irréductible (tous les états communiquent) et apériodique, avec un nombre fini d'états.
 
-**Comment calcule-t-on le risque de passer par l'état Critique ?**
-On rend l'état Critique absorbant (sa ligne devient (0, 0, 0, 0, 1)). Dans cette chaîne modifiée,
-une trajectoire reste bloquée dès sa première visite, donc la probabilité d'être en Critique au jour n
-est exactement la probabilité de l'avoir atteint au moins une fois avant n.
+**Comment calculons-nous le risque de passer par l'état critique ?**
+Nous rendons l'état Critique absorbant : une fois atteint, on y reste. La probabilité d'y être au jour n est alors celle de l'avoir atteint au moins une fois.
 
-**Comment obtient-on le temps moyen de retour à l'état Sain ?**
-Par l'analyse au premier pas : mᵢ = 1 + Σⱼ≠Sain pᵢⱼ mⱼ, soit le système linéaire (I − Q) m = 1, où Q
-est P privée de la ligne et de la colonne « Sain ». Pour un patient modéré, m ≈ 8,75 jours.
-
-**Que se passe-t-il si un état n'a jamais été observé dans les données ?**
-L'estimateur nᵢⱼ / nᵢ n'est pas défini (nᵢ = 0) : l'application utilise alors la ligne de la matrice
-de référence et le signale. Le lissage de Laplace (α > 0) est une autre solution.
-
-**Comment garantissez-vous la cohérence de la base de données ?**
-Toutes les écritures liées sont regroupées dans une transaction (BEGIN IMMEDIATE … COMMIT) ; toute
-erreur provoque un ROLLBACK. Les contraintes (clés étrangères, CHECK, UNIQUE, triggers) sont la
-dernière ligne de défense, et des tests automatisés vérifient qu'une opération qui échoue ne laisse
-aucune trace.
-
-**Pourquoi BEGIN IMMEDIATE plutôt que BEGIN ?**
-Le verrou d'écriture est pris dès le début de la transaction : deux écritures simultanées sont
-exécutées l'une après l'autre au lieu d'échouer en cours de route. Cela garantit aussi que deux
-patients ne reçoivent jamais le même numéro de dossier.
-
-**Comment avez-vous vérifié que vos calculs sont justes ?**
-Par 33 tests automatisés : comparaison avec des formules exactes (chaîne à deux états), vérification
-de Chapman–Kolmogorov (P⁷ = P³·P⁴) et du théorème de Kac, simulation de Monte-Carlo, et consistance
-de l'estimateur sur une très longue trajectoire simulée.
+**Comment calculons-nous le temps moyen de retour à l'état Sain ?**
+Nous résolvons le système (I − Q) m = 1, où Q est la matrice P sans la ligne et la colonne « Sain ».
